@@ -1,0 +1,15 @@
+services:
+  sistema-senhas:
+    build: .
+    container_name: sistema-senhas-loja
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - TZ=America/Sao_Paulo
+      # Opcional: consulta de API externa (ERP/CRM) em tempo real:
+      # - ERP_API_URL=https://erp.suaempresa.local/api/clientes/{cpf}
+      # - ERP_API_TOKEN=seu_token_de_acesso
+    volumes:
+      - ./data:/app/data

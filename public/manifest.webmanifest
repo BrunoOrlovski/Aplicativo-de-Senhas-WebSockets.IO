@@ -1,0 +1,9 @@
+{
+  "name": "Atendimento da Loja — Chamada em Tempo Real",
+  "short_name": "Senhas Loja",
+  "start_url": "/totem",
+  "display": "fullscreen",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any"
+}

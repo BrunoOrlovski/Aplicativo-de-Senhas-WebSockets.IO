@@ -1,0 +1,22 @@
+# Dependências e artefatos de compilação
+node_modules/
+dist/
+
+# Dados locais, banco SQLite, planilhas de clientes e mídias (Proteção LGPD)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.csv
+*.xlsx
+*.xls
+*.mp4
+*.webm
+
+# Variáveis de ambiente e logs
+.env
+.env.*
+!.env.example
+*.log
