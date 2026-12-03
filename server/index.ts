@@ -106,8 +106,29 @@ const io = new SocketIOServer(httpServer, {
   pingTimeout: 8000,
 });
 
+// Presença dos atendentes: socketId -> guichê/nome conectado
+const deskSessions = new Map<string, { deskId: string; attendantName: string }>();
+const lastAttendantByDesk = new Map<string, string>();
+
+function buildPresence() {
+  return getDesks()
+    .filter((d) => d.active)
+    .map((d) => {
+      const sessions = [...deskSessions.values()].filter((s) => s.deskId === d.id);
+      const online = sessions.length > 0;
+      const name = online
+        ? sessions[sessions.length - 1].attendantName
+        : lastAttendantByDesk.get(d.id) || '';
+      return { deskId: d.id, deskName: d.name, attendantName: name, online };
+    });
+}
+
+function buildSnapshot() {
+  return { ...getSystemSnapshot(), presence: buildPresence() };
+}
+
 function broadcastSync(): void {
-  io.emit('state:sync', getSystemSnapshot());
+  io.emit('state:sync', buildSnapshot());
 }
 
 function getLocalAddresses(): string[] {
@@ -124,7 +145,24 @@ function getLocalAddresses(): string[] {
 }
 
 io.on('connection', (socket) => {
-  socket.emit('state:sync', getSystemSnapshot());
+  socket.emit('state:sync', buildSnapshot());
+
+  socket.on('desk:join', (payload: { deskId?: string; attendantName?: string }) => {
+    const deskId = String(payload?.deskId || '');
+    const attendantName = String(payload?.attendantName || '').trim().slice(0, 60);
+    if (!deskId || !attendantName) return;
+    deskSessions.set(socket.id, { deskId, attendantName });
+    lastAttendantByDesk.set(deskId, attendantName);
+    broadcastSync();
+  });
+
+  socket.on('desk:leave', () => {
+    if (deskSessions.delete(socket.id)) broadcastSync();
+  });
+
+  socket.on('disconnect', () => {
+    if (deskSessions.delete(socket.id)) broadcastSync();
+  });
 });
 
 app.get('/api/network-info', (_req, res) => {
@@ -135,7 +173,7 @@ app.get('/api/network-info', (_req, res) => {
 });
 
 app.get('/api/snapshot', (_req, res) => {
-  res.json(getSystemSnapshot());
+  res.json(buildSnapshot());
 });
 
 app.get('/api/dashboard', (req, res) => {

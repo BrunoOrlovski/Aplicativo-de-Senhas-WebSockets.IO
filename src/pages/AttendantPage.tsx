@@ -37,8 +37,6 @@ function formatWaitMinutes(isoDate: string, nowMs: number): string {
 }
 
 export function AttendantPage() {
-  const { snapshot, connected } = useRealtimeQueue();
-
   const [selectedDesk, setSelectedDesk] = useState<Desk | null>(null);
   const [attendantName, setAttendantName] = useState<string>(
     () => localStorage.getItem(STORAGE_ATTENDANT_KEY) || ''
@@ -50,6 +48,11 @@ export function AttendantPage() {
       return [];
     }
   });
+
+  const { snapshot, connected } = useRealtimeQueue(
+    undefined,
+    selectedDesk ? { deskId: selectedDesk.id, attendantName } : null
+  );
 
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string>('');
@@ -277,7 +280,7 @@ export function AttendantPage() {
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-              Seu Nome (opcional — aparece discretamente na TV)
+              Seu Nome
             </label>
             <input
               type="text"
@@ -300,13 +303,16 @@ export function AttendantPage() {
                 <button
                   key={desk.id}
                   type="button"
+                  disabled={attendantName.trim().length < 2}
                   onClick={() => handleSelectDesk(desk)}
-                  className="p-5 rounded-2xl bg-slate-950 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-500/50 text-left transition-all group"
+                  className="p-5 rounded-2xl bg-slate-950 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-500/50 text-left transition-all group disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-950 disabled:hover:border-slate-800"
                 >
                   <p className="text-xl font-extrabold text-white group-hover:text-amber-300">
                     {desk.name}
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">Clique para assumir</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    {attendantName.trim().length < 2 ? 'Informe seu nome primeiro' : 'Clique para assumir'}
+                  </p>
                 </button>
               ))}
             </div>
@@ -561,9 +567,9 @@ export function AttendantPage() {
                   {myActiveTicket.erpId ? (
                     <div className="inline-flex items-center gap-2.5 bg-emerald-950/50 border border-emerald-500/40 rounded-2xl px-4 py-2.5">
                       <Database className="w-4 h-4 text-emerald-400" />
-                      <span className="text-xs text-emerald-300 font-semibold">ID no ERP:</span>
+                      <span className="text-xs text-emerald-300 font-semibold">ID IXC:</span>
                       <span className="font-mono font-black text-white text-base">
-                        #{myActiveTicket.erpId}
+                        {myActiveTicket.erpId}
                       </span>
                       <button
                         type="button"
@@ -586,7 +592,7 @@ export function AttendantPage() {
                     <div className="inline-flex items-center gap-2 bg-cyan-950/50 border border-cyan-500/35 rounded-2xl px-4 py-2.5">
                       <UserPlus className="w-4 h-4 text-cyan-400" />
                       <span className="text-xs font-bold text-cyan-200">
-                        Sem ID no ERP (Novo Cadastro / Contratação)
+                        Sem ID IXC (Novo Cadastro / Contratação)
                       </span>
                     </div>
                   )}
@@ -768,7 +774,7 @@ export function AttendantPage() {
 
                       {ticket.erpId ? (
                         <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[11px] font-mono font-bold">
-                          ERP #{ticket.erpId}
+                          ID IXC: {ticket.erpId}
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/25 text-[11px] font-bold">
@@ -838,7 +844,7 @@ export function AttendantPage() {
                 />
                 {manualErpId && (
                   <p className="text-xs text-emerald-400 mt-1 font-semibold">
-                    Localizado no ERP — ID #{manualErpId}
+                    Localizado — ID IXC: {manualErpId}
                   </p>
                 )}
               </div>

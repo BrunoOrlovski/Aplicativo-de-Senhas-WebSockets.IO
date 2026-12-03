@@ -93,7 +93,15 @@ export interface TodayStats {
   avgWaitSeconds: number;
 }
 
+export interface DeskPresence {
+  deskId: string;
+  deskName: string;
+  attendantName: string;
+  online: boolean;
+}
+
 export interface SystemSnapshot {
+  presence?: DeskPresence[];
   waiting: QueueTicket[];
   activeCalls: QueueTicket[];
   recentCalls: QueueTicket[];

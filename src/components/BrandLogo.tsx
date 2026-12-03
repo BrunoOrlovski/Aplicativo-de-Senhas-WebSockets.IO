@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 interface BrandLogoProps {
   logoUrl?: string;
   storeName?: string;
@@ -6,15 +8,59 @@ interface BrandLogoProps {
   className?: string;
 }
 
+/** Variante para fundo escuro: "arquivo.svg" -> "arquivo-dark.svg" (se existir). */
+function darkVariant(url: string): string {
+  return url.replace(/(\.[a-z0-9]+)(\?.*)?$/i, '-dark$1');
+}
+
+/** Imagem do logo; em tema escuro usa a variante -dark e, se não existir, uma placa branca. */
+function LogoImage({
+  logoUrl,
+  alt,
+  heightClass,
+  theme,
+  className = '',
+}: {
+  logoUrl: string;
+  alt: string;
+  heightClass: string;
+  theme: 'light' | 'dark';
+  className?: string;
+}) {
+  const [darkFailed, setDarkFailed] = useState(false);
+  const useDark = theme === 'dark' && !darkFailed;
+  const img = (
+    <img
+      src={useDark ? darkVariant(logoUrl) : logoUrl}
+      alt={alt}
+      onError={() => {
+        if (useDark) setDarkFailed(true);
+      }}
+      className={`${heightClass} w-auto max-w-full max-h-full object-contain ${className}`}
+    />
+  );
+  if (theme === 'dark' && darkFailed) {
+    return (
+      <span className="inline-flex items-center bg-white rounded-xl px-2.5 py-1 max-w-full">
+        {img}
+      </span>
+    );
+  }
+  return img;
+}
+
+/** Logo compacto para cabeçalhos escuros. */
 export function BrandMark({
   logoUrl,
-  className = 'w-9 h-9',
+  className = 'h-9',
 }: {
   logoUrl?: string;
   className?: string;
 }) {
   if (logoUrl && logoUrl.trim()) {
-    return <img src={logoUrl} alt="Logo" className={`${className} w-auto object-contain`} />;
+    return (
+      <LogoImage logoUrl={logoUrl} alt="Logo" heightClass={className} theme="dark" />
+    );
   }
 
   return (
@@ -22,7 +68,7 @@ export function BrandMark({
       viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`${className} w-auto`}
     >
       <rect width="48" height="48" rx="12" fill="#1868c7" />
       <path
@@ -47,13 +93,15 @@ export function BrandLogo({
     const imgHeights = {
       sm: 'h-8',
       md: 'h-11',
-      lg: 'h-16',
+      lg: 'h-14',
     };
     return (
-      <img
-        src={logoUrl}
+      <LogoImage
+        logoUrl={logoUrl}
         alt={storeName}
-        className={`${imgHeights[size]} w-auto object-contain ${className}`}
+        heightClass={imgHeights[size]}
+        theme={theme}
+        className={className}
       />
     );
   }

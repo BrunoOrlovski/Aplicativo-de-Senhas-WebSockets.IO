@@ -2,11 +2,32 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import type { CallAnnouncement, SystemSnapshot } from '../shared/types';
 
-export function useRealtimeQueue(onTicketCalled?: (announcement: CallAnnouncement) => void) {
+export function useRealtimeQueue(
+  onTicketCalled?: (announcement: CallAnnouncement) => void,
+  presence?: { deskId: string; attendantName: string } | null
+) {
   const [snapshot, setSnapshot] = useState<SystemSnapshot | null>(null);
   const [connected, setConnected] = useState<boolean>(false);
   const callbackRef = useRef(onTicketCalled);
   callbackRef.current = onTicketCalled;
+  const socketRef = useRef<Socket | null>(null);
+  const presenceRef = useRef(presence);
+  presenceRef.current = presence;
+
+  const emitPresence = useCallback(() => {
+    const s = socketRef.current;
+    if (!s || !s.connected) return;
+    const p = presenceRef.current;
+    if (p && p.deskId && p.attendantName.trim()) {
+      s.emit('desk:join', { deskId: p.deskId, attendantName: p.attendantName.trim() });
+    } else {
+      s.emit('desk:leave');
+    }
+  }, []);
+
+  useEffect(() => {
+    emitPresence();
+  }, [presence?.deskId, presence?.attendantName, emitPresence]);
 
   useEffect(() => {
     fetch('/api/snapshot')
@@ -23,7 +44,11 @@ export function useRealtimeQueue(onTicketCalled?: (announcement: CallAnnouncemen
       reconnectionDelayMax: 3000,
     });
 
-    socket.on('connect', () => setConnected(true));
+    socketRef.current = socket;
+    socket.on('connect', () => {
+      setConnected(true);
+      emitPresence();
+    });
     socket.on('disconnect', () => setConnected(false));
     socket.on('state:sync', (data: SystemSnapshot) => {
       setSnapshot(data);

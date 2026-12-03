@@ -386,12 +386,8 @@ export function DashboardPage() {
             <BrandMark logoUrl={snapshot?.settings.logoUrl} className="h-9 shrink-0" />
             <div>
               <h1 className="text-lg sm:text-xl font-extrabold text-white">
-                Monitoramento em Tempo Real —{' '}
-                {snapshot?.settings.storeName || 'Central de Atendimento'}
+                Monitoramento em Tempo Real
               </h1>
-              <p className="text-xs text-slate-400">
-                Acompanhamento ao vivo de filas, atendimentos e tempos em todos os setores
-              </p>
             </div>
           </div>
 
@@ -606,6 +602,8 @@ export function DashboardPage() {
             </div>
           </div>
         </section>
+
+
 
         {/* ================================================================= */}
         {/* BLOCO 2 (PRINCIPAL): TODOS OS SETORES EM TEMPO REAL               */}
@@ -862,7 +860,7 @@ export function DashboardPage() {
                           </span>
                           {ticket.erpId ? (
                             <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-mono font-bold">
-                              ERP #{ticket.erpId}
+                              ID IXC: {ticket.erpId}
                             </span>
                           ) : (
                             <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 text-[11px] font-bold">
@@ -1140,7 +1138,7 @@ export function DashboardPage() {
                           <td className="py-3 px-3 whitespace-nowrap">
                             {t.erpId ? (
                               <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-bold">
-                                ERP #{t.erpId}
+                                ID IXC: {t.erpId}
                               </span>
                             ) : (
                               <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold">
@@ -1189,6 +1187,58 @@ export function DashboardPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </section>
+        {/* GUICHÊS E ATENDENTES CONECTADOS (ONLINE / OFFLINE) */}
+        <section className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 max-w-2xl">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-emerald-400" />
+              <h2 className="text-sm font-extrabold text-white">Guichês e Atendentes</h2>
+            </div>
+            <span className="text-[11px] text-slate-400">
+              <strong className="text-emerald-400">
+                {(snapshot?.presence || []).filter((p) => p.online).length}
+              </strong>{' '}
+              online / {(snapshot?.presence || []).length}
+            </span>
+          </div>
+          <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-950 text-slate-400 uppercase tracking-wider sticky top-0">
+                <tr>
+                  <th className="py-2 px-3">Guichê</th>
+                  <th className="py-2 px-3">Atendente</th>
+                  <th className="py-2 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {(snapshot?.presence || []).map((p) => (
+                  <tr key={p.deskId}>
+                    <td className="py-2 px-3 font-bold text-white whitespace-nowrap">{p.deskName}</td>
+                    <td className={`py-2 px-3 ${p.online ? 'text-slate-200' : 'text-slate-500'}`}>
+                      {p.attendantName || '—'}
+                    </td>
+                    <td className="py-2 px-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-bold border ${
+                          p.online
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            p.online ? 'bg-emerald-400' : 'bg-slate-500'
+                          }`}
+                        />
+                        {p.online ? 'Online' : 'Offline'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
       </main>

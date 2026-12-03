@@ -296,18 +296,12 @@ export function TotemPage() {
         className={`touch-btn fixed top-6 right-6 z-20 inline-flex items-center gap-1.5 rounded-xl font-bold text-xs transition-all ${
           isFullscreen
             ? 'p-2.5 bg-slate-100/80 text-slate-400 hover:text-slate-700 opacity-50 hover:opacity-100'
-            : 'px-3.5 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 shadow-sm'
+            : 'p-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 shadow-sm'
         }`}
         title={isFullscreen ? 'Sair da Tela Cheia' : 'Ativar Tela Cheia'}
+        aria-label="Tela cheia"
       >
-        {isFullscreen ? (
-          <Minimize2 className="w-4 h-4" />
-        ) : (
-          <>
-            <Maximize2 className="w-4 h-4" />
-            Tela Cheia
-          </>
-        )}
+        {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
       </button>
 
       {/* BLOCO COMPACTO (+20%) E 100% CENTRALIZADO NA TELA */}
@@ -716,7 +710,7 @@ export function TotemPage() {
               </div>
 
               <p className="text-base font-black text-slate-900 leading-snug">
-                Senha digital, aguardar o nome ser chamado no telão.
+                Aguarde o seu nome ser chamado no telão.
               </p>
             </div>
 
